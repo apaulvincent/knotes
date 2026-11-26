@@ -10,7 +10,7 @@ import {
     useMediaQuery,
     useTheme
 } from '@mui/material';
-import { ArrowUp, Check, Copy, Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowUp, Check, Copy, Download, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import AccountPage from './components/account/AccountPage';
@@ -114,6 +114,30 @@ function App() {
       setTimeout(() => setIsCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy note:', err);
+    }
+  }, [activeNote]);
+
+  const handleDownloadNote = useCallback(() => {
+    if (!activeNote) return;
+    try {
+      const markdown = convertHtmlToMarkdownWithMath(activeNote.content || '');
+      const fullText = activeNote.title?.trim()
+        ? `# ${activeNote.title.trim()}\n\n${markdown}`
+        : markdown;
+
+      const blob = new Blob([fullText], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const rawTitle = activeNote.title?.trim() || 'untitled-note';
+      const safeTitle = rawTitle.replace(/[/\\?%*:|"<>]/g, '-').trim();
+      link.href = url;
+      link.download = `${safeTitle || 'untitled-note'}.md`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to download note:', err);
     }
   }, [activeNote]);
 
@@ -495,6 +519,19 @@ function App() {
                         }}
                       >
                         {isCopied ? <Check size={18} /> : <Copy size={18} />}
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Download Note (.md)">
+                      <IconButton
+                        onClick={handleDownloadNote}
+                        size="small"
+                        sx={{
+                          p: { xs: 0.5, sm: 1 },
+                          color: 'text.secondary',
+                          '&:hover': { color: 'primary.main' }
+                        }}
+                      >
+                        <Download size={18} />
                       </IconButton>
                     </Tooltip>
                     <IconButton onClick={handleDeleteNote} color="error" size="small" sx={{ p: { xs: 0.5, sm: 1 } }}>

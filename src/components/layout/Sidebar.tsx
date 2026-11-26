@@ -1,8 +1,8 @@
 import ClassOutlinedIcon from '@mui/icons-material/ClassOutlined';
-import { Avatar, Box, Chip, CircularProgress, Divider, IconButton, InputAdornment, ListItem, ListItemButton, TextField, Tooltip, Typography } from '@mui/material';
+import { Avatar, Box, Button, Chip, CircularProgress, Divider, IconButton, InputAdornment, ListItem, ListItemButton, TextField, Tooltip, Typography } from '@mui/material';
 import { format } from 'date-fns';
 import { User } from 'firebase/auth';
-import { PanelLeftClose, Pin, Search, Trash2, Check, Copy, Archive, ArchiveRestore } from 'lucide-react';
+import { PanelLeftClose, Pin, Search, Trash2, Check, Copy, Archive, ArchiveRestore, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSettings } from '../../contexts/SettingsContext';
@@ -55,10 +55,29 @@ const Sidebar = ({
     const { sidebarSettings, updateSidebarSettings } = useSettings();
     const [searchQuery, setSearchQuery] = useState('');
     const observerRef = useRef<HTMLDivElement | null>(null);
+    const searchInputRef = useRef<HTMLInputElement | null>(null);
     const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
 
     const [sidebarWidth, setSidebarWidth] = useState(sidebarSettings.width);
     const [isResizing, setIsResizing] = useState(false);
+
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (!isSidebarOpen) {
+                    onToggleSidebar();
+                }
+                setTimeout(() => {
+                    searchInputRef.current?.focus();
+                    searchInputRef.current?.select();
+                }, 50);
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isSidebarOpen, onToggleSidebar]);
 
     const startResizing = useCallback((e: React.MouseEvent) => {
         e.preventDefault();
@@ -225,14 +244,58 @@ const Sidebar = ({
                 <TextField
                     fullWidth
                     size="small"
+                    inputRef={searchInputRef}
                     placeholder="Search notes..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Escape' && searchQuery) {
+                            e.preventDefault();
+                            setSearchQuery('');
+                        }
+                    }}
                     variant="outlined"
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
                                 <Search size={16} color="#94a3b8" />
+                            </InputAdornment>
+                        ),
+                        endAdornment: searchQuery ? (
+                            <InputAdornment position="end">
+                                <Tooltip title="Clear search (Esc)">
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => {
+                                            setSearchQuery('');
+                                            searchInputRef.current?.focus();
+                                        }}
+                                        sx={{ p: 0.5, color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
+                                    >
+                                        <X size={14} />
+                                    </IconButton>
+                                </Tooltip>
+                            </InputAdornment>
+                        ) : (
+                            <InputAdornment position="end">
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        fontSize: '10px',
+                                        fontWeight: 600,
+                                        color: 'text.disabled',
+                                        border: '1px solid',
+                                        borderColor: 'divider',
+                                        borderRadius: 1,
+                                        px: 0.6,
+                                        py: 0.2,
+                                        userSelect: 'none',
+                                        display: { xs: 'none', sm: 'inline-block' },
+                                        lineHeight: 1
+                                    }}
+                                >
+                                    {typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl+K'}
+                                </Typography>
                             </InputAdornment>
                         ),
                         sx: {
@@ -575,8 +638,25 @@ const Sidebar = ({
                 )}
 
                 {filteredNotes.length === 0 && !loading && !error && (
-                    <Box sx={{ p: 4, textAlign: 'center' }}>
-                        {/* Empty as requested */}
+                    <Box sx={{ p: 3, textAlign: 'center' }}>
+                        {searchQuery ? (
+                            <Box sx={{ py: 3, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5, fontWeight: 500 }}>
+                                    No notes found matching "{searchQuery}"
+                                </Typography>
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    onClick={() => {
+                                        setSearchQuery('');
+                                        searchInputRef.current?.focus();
+                                    }}
+                                    sx={{ textTransform: 'none', fontSize: '0.75rem', borderRadius: 1.5 }}
+                                >
+                                    Clear search
+                                </Button>
+                            </Box>
+                        ) : null}
                     </Box>
                 )}
 
