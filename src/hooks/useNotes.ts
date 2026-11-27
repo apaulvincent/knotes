@@ -128,7 +128,7 @@ export const useNotes = (userId: string | undefined) => {
     const newNote = {
       title: 'New Note',
       content: '<p></p>',
-      categoryIds: categoryId === 'all' ? [] : [categoryId],
+      categoryIds: categoryId === 'all' || categoryId === 'archived' ? [] : [categoryId],
       tags: [],
       isPinned: false,
       userId, // Anchor to user

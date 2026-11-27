@@ -66,9 +66,40 @@ function App() {
   const [noteUndoHistory, setNoteUndoHistory] = useState<Array<{ noteId: string; content: string; title: string }>>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const hasUnsavedChanges = useMemo(() => {
+    if (!activeNote) return false;
+    const originalNote = notes.find(n => n.id === activeNote.id);
+    if (!originalNote) return false;
+    return (
+      activeNote.title !== originalNote.title ||
+      activeNote.content !== originalNote.content ||
+      JSON.stringify(activeNote.categoryIds) !== JSON.stringify(originalNote.categoryIds)
+    );
+  }, [activeNote, notes]);
+
+  // Reset delete confirmation when switching notes
+  useEffect(() => {
+    setConfirmDelete(false);
+  }, [activeNote?.id]);
+
+  // Keep browser tab title synced with the current view/note
+  useEffect(() => {
+    if (isAccountPage) {
+      document.title = 'Account — KNotes';
+    } else if (isCategoriesPage) {
+      document.title = 'Categories — KNotes';
+    } else if (activeNote) {
+      const noteTitle = activeNote.title?.trim() || 'Untitled';
+      document.title = `${noteTitle} — KNotes`;
+    } else {
+      document.title = 'KNotes';
+    }
+  }, [activeNote, isAccountPage, isCategoriesPage]);
 
   const noteStats = useMemo(() => {
     if (!activeNote?.content) {
@@ -270,23 +301,13 @@ function App() {
 
   // Auto-save logic
   useEffect(() => {
-    if (!activeNote || isSaving) return;
+    if (!activeNote || isSaving || !hasUnsavedChanges) return;
 
-    const originalNote = notes.find(n => n.id === activeNote.id);
-    if (!originalNote) return;
-
-    const hasChanges = 
-      activeNote.title !== originalNote.title || 
-      activeNote.content !== originalNote.content ||
-      JSON.stringify(activeNote.categoryIds) !== JSON.stringify(originalNote.categoryIds);
-
-    if (hasChanges) {
-      const timer = setTimeout(() => {
-        handleSave();
-      }, 1500); // 1.5 seconds delay before auto-save
-      return () => clearTimeout(timer);
-    }
-  }, [activeNote, notes, isSaving]);
+    const timer = setTimeout(() => {
+      handleSave();
+    }, 1500); // 1.5 seconds delay before auto-save
+    return () => clearTimeout(timer);
+  }, [activeNote, hasUnsavedChanges, isSaving]);
 
   const handleSave = async () => {
     if (activeNote) {
@@ -534,9 +555,39 @@ function App() {
                         <Download size={18} />
                       </IconButton>
                     </Tooltip>
-                    <IconButton onClick={handleDeleteNote} color="error" size="small" sx={{ p: { xs: 0.5, sm: 1 } }}>
-                      <Trash2 size={18} />
-                    </IconButton>
+                    {confirmDelete ? (
+                      <Tooltip title="Click again to confirm delete">
+                        <IconButton
+                          onClick={() => {
+                            setConfirmDelete(false);
+                            handleDeleteNote();
+                          }}
+                          onMouseLeave={() => setConfirmDelete(false)}
+                          onBlur={() => setConfirmDelete(false)}
+                          color="error"
+                          size="small"
+                          sx={{
+                            p: { xs: 0.5, sm: 1 },
+                            bgcolor: 'error.main',
+                            color: 'white',
+                            '&:hover': { bgcolor: 'error.dark' }
+                          }}
+                        >
+                          <Check size={18} />
+                        </IconButton>
+                      </Tooltip>
+                    ) : (
+                      <Tooltip title="Delete Note">
+                        <IconButton
+                          onClick={() => setConfirmDelete(true)}
+                          color="error"
+                          size="small"
+                          sx={{ p: { xs: 0.5, sm: 1 } }}
+                        >
+                          <Trash2 size={18} />
+                        </IconButton>
+                      </Tooltip>
+                    )}
                     {isMobile ? (
                       <Tooltip title="Save Note">
                         <IconButton
@@ -623,6 +674,16 @@ function App() {
                     <span>{noteStats.characters.toLocaleString()} characters</span>
                     <span>•</span>
                     <span>{noteStats.readingTime} min read</span>
+                    <span>•</span>
+                    <Box
+                      component="span"
+                      sx={{
+                        color: isSaving ? 'primary.main' : hasUnsavedChanges ? 'warning.main' : 'success.main',
+                        fontWeight: 500
+                      }}
+                    >
+                      {isSaving ? 'Saving...' : hasUnsavedChanges ? 'Unsaved' : 'Saved'}
+                    </Box>
                   </Typography>
                 </Box>
               </Box>
