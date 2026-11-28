@@ -10,7 +10,7 @@ import {
     useMediaQuery,
     useTheme
 } from '@mui/material';
-import { ArrowUp, Check, Copy, Download, Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowUp, Check, Copy, CopyPlus, Download, Loader2, Pin, Plus, Save, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import AccountPage from './components/account/AccountPage';
@@ -266,6 +266,9 @@ function App() {
 
   const handleTogglePin = async (id: string, currentStatus: boolean) => {
     try {
+      if (activeNote && activeNote.id === id) {
+        setActiveNote(prev => prev ? { ...prev, isPinned: !currentStatus } : null);
+      }
       await updateNote(id, { isPinned: !currentStatus });
     } catch (err) {
       console.error("Failed to toggle pin:", err);
@@ -392,6 +395,13 @@ function App() {
 
   const handleDuplicateNote = async (id: string) => {
     try {
+      if (activeNote && activeNote.id === id && hasUnsavedChanges) {
+        await updateNote(activeNote.id, {
+          title: activeNote.title,
+          content: activeNote.content,
+          categoryIds: activeNote.categoryIds
+        });
+      }
       const newId = await duplicateNote(id);
       if (newId) {
         navigate(`/notes/${newId}?category=${categoryTab}`);
@@ -529,6 +539,37 @@ function App() {
                   />
 
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 }, pt: 0.5 }}>
+                    <Tooltip title={activeNote.isPinned ? "Unpin Note" : "Pin Note"}>
+                      <IconButton
+                        onClick={() => handleTogglePin(activeNote.id, !!activeNote.isPinned)}
+                        size="small"
+                        sx={{
+                          p: { xs: 0.5, sm: 1 },
+                          color: activeNote.isPinned ? 'primary.main' : 'text.secondary',
+                          transform: activeNote.isPinned ? 'none' : 'rotate(-45deg)',
+                          transition: 'all 0.2s ease',
+                          '&:hover': {
+                            color: 'primary.main',
+                            transform: 'none'
+                          }
+                        }}
+                      >
+                        <Pin size={18} fill={activeNote.isPinned ? 'currentColor' : 'none'} />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Duplicate Note">
+                      <IconButton
+                        onClick={() => handleDuplicateNote(activeNote.id)}
+                        size="small"
+                        sx={{
+                          p: { xs: 0.5, sm: 1 },
+                          color: 'text.secondary',
+                          '&:hover': { color: 'primary.main' }
+                        }}
+                      >
+                        <CopyPlus size={18} />
+                      </IconButton>
+                    </Tooltip>
                     <Tooltip title={isCopied ? "Copied markdown!" : "Copy Note as Markdown"}>
                       <IconButton
                         onClick={handleCopyNote}
