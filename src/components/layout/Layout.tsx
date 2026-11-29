@@ -89,12 +89,15 @@ const Layout = ({
 
             <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', height: '100vh', backgroundColor: 'background.default', position: 'relative' }}>
                 {(!isSidebarOpen || isMobile) && (
-                    <Box sx={{ 
-                        position: 'absolute', 
-                        top: { xs: 8, sm: 20 }, 
-                        left: { xs: 8, sm: 20 }, 
-                        zIndex: 1201 // Higher than header to stay floating
-                    }}>
+                    <Box
+                        className="no-print"
+                        sx={{ 
+                            position: 'absolute', 
+                            top: { xs: 8, sm: 20 }, 
+                            left: { xs: 8, sm: 20 }, 
+                            zIndex: 1201 // Higher than header to stay floating
+                        }}
+                    >
                         <Tooltip title="Open Sidebar">
                             <IconButton
                                 onClick={toggleSidebar}

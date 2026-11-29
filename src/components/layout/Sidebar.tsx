@@ -144,6 +144,7 @@ const Sidebar = ({
 
     return (
         <Box
+            className="no-print"
             sx={{
                 width: { xs: isSidebarOpen ? 300 : 0, sm: isSidebarOpen ? sidebarWidth : 0 },
                 minWidth: { xs: isSidebarOpen ? 300 : 0, sm: isSidebarOpen ? sidebarWidth : 0 },

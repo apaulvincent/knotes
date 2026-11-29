@@ -320,3 +320,68 @@ pre code {
   max-width: 100%;
   margin: 0.75rem 0;
 }
+
+/* Print & PDF Export Stylesheet */
+@media print {
+  @page {
+    margin: 1.5cm;
+    size: auto;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    overflow: visible !important;
+  }
+
+  /* Hide app navigation, sidebar, floating tools, modals, drawers, and action toolbars */
+  .no-print,
+  .pin-button,
+  .delete-button,
+  .editor-mic-slot,
+  #editor-mic-slot,
+  .MuiFab-root,
+  .MuiDrawer-root,
+  .MuiBackdrop-root,
+  aside,
+  nav {
+    display: none !important;
+  }
+
+  /* Ensure root, layout, and paper container expand cleanly without scroll clipping */
+  #root,
+  .MuiBox-root,
+  .MuiPaper-root {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .ProseMirror {
+    padding: 0 !important;
+    min-height: auto !important;
+    color: #111827 !important;
+  }
+
+  pre {
+    background: #f8fafc !important;
+    color: #1e293b !important;
+    border: 1px solid #e2e8f0 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  table {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  img {
+    max-width: 100% !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

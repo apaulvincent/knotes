@@ -33,6 +33,7 @@ import {
   Palette,
   Quote as QuoteIcon,
   Redo,
+  RemoveFormatting,
   Strikethrough,
   Table as TableIcon,
   Type,
@@ -549,6 +550,7 @@ const NoteEditor = ({ content, onChange, editable = true, onFocusChange, onOpenA
             {editable && (
                 <Paper
                     ref={toolbarRef}
+                    className="no-print"
                     elevation={0}
                     sx={{
                         display: 'flex',
@@ -641,6 +643,10 @@ const NoteEditor = ({ content, onChange, editable = true, onFocusChange, onOpenA
                                     <MenuItem onClick={() => { editor.chain().focus().toggleStrike().run(); handleFormatClose(); }} selected={editor.isActive('strike')}>
                                         <Strikethrough size={18} style={{ marginRight: 8 }} /> Strikethrough
                                     </MenuItem>
+                                    <Divider />
+                                    <MenuItem onClick={() => { editor.chain().focus().unsetAllMarks().clearNodes().run(); handleFormatClose(); }}>
+                                        <RemoveFormatting size={18} style={{ marginRight: 8 }} /> Clear Formatting
+                                    </MenuItem>
                                 </Menu>
                             </ButtonGroup>
 
@@ -704,6 +710,13 @@ const NoteEditor = ({ content, onChange, editable = true, onFocusChange, onOpenA
                                         color={editor.isActive('strike') ? 'primary' : 'default'}
                                     >
                                         <Strikethrough size={iconSize} />
+                                    </IconButton>
+                                </Tooltip>
+                                <Tooltip title="Clear Formatting">
+                                    <IconButton
+                                        onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
+                                    >
+                                        <RemoveFormatting size={iconSize} />
                                     </IconButton>
                                 </Tooltip>
                             </ButtonGroup>
@@ -1486,6 +1499,7 @@ const NoteEditor = ({ content, onChange, editable = true, onFocusChange, onOpenA
                 portalTarget ? createPortal(
                     <Tooltip title={isRecording ? "Stop Dictating" : "Voice to Text"} placement="left">
                         <Fab
+                            className="no-print"
                             color={isRecording ? "error" : "primary"}
                             onClick={toggleRecording}
                             size={isMobile ? "small" : "medium"}
@@ -1512,6 +1526,7 @@ const NoteEditor = ({ content, onChange, editable = true, onFocusChange, onOpenA
                 ) : (
                     <Tooltip title={isRecording ? "Stop Dictating" : "Voice to Text"} placement="left">
                         <Fab
+                            className="no-print"
                             color={isRecording ? "error" : "primary"}
                             onClick={toggleRecording}
                             size={isMobile ? "small" : "medium"}

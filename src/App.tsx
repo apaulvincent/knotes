@@ -10,7 +10,7 @@ import {
     useMediaQuery,
     useTheme
 } from '@mui/material';
-import { ArrowUp, Check, Copy, CopyPlus, Download, Loader2, Pin, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowUp, Check, Copy, CopyPlus, Download, Loader2, Pin, Plus, Printer, Save, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import AccountPage from './components/account/AccountPage';
@@ -530,7 +530,7 @@ function App() {
                   boxShadow: '0 2px 4px rgba(0,0,0,0.01)'
                 }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, pl: { xs: '40px', sm: 0 } }}>
+                <Box className="no-print" sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, pl: { xs: '40px', sm: 0 } }}>
                   <NoteCategoryChips
                     categories={categories}
                     selectedCategoryIds={activeNote.categoryIds || []}
@@ -594,6 +594,19 @@ function App() {
                         }}
                       >
                         <Download size={18} />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Print / Export PDF">
+                      <IconButton
+                        onClick={() => window.print()}
+                        size="small"
+                        sx={{
+                          p: { xs: 0.5, sm: 1 },
+                          color: 'text.secondary',
+                          '&:hover': { color: 'primary.main' }
+                        }}
+                      >
+                        <Printer size={18} />
                       </IconButton>
                     </Tooltip>
                     {confirmDelete ? (
@@ -670,6 +683,7 @@ function App() {
 
                 <TextField
                   fullWidth
+                  className="print-note-title"
                   variant="standard"
                   placeholder="Note Title"
                   value={activeNote.title}
@@ -691,6 +705,7 @@ function App() {
                 />
 
                 <Box
+                  className="no-print"
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
@@ -786,7 +801,7 @@ function App() {
         </Box>
 
         {!isAccountPage && (
-          <Box sx={{
+          <Box className="no-print" sx={{
             position: 'fixed',
             bottom: { xs: 20, sm: 32 },
             right: { xs: 20, sm: 32 },
