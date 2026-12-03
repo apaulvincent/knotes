@@ -135,10 +135,12 @@ const Sidebar = ({
     }, [hasMore, loading, onLoadMore, searchQuery]);
 
     const filteredNotes = notes.filter(note => {
-        const query = searchQuery.toLowerCase();
+        const query = searchQuery.trim().toLowerCase();
+        if (!query) return true;
+        const plainContent = getPlainPreviewText(note.content, note.content.length).toLowerCase();
         return (
             note.title.toLowerCase().includes(query) ||
-            note.content.toLowerCase().includes(query)
+            plainContent.includes(query)
         );
     });
 

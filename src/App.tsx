@@ -10,7 +10,7 @@ import {
     useMediaQuery,
     useTheme
 } from '@mui/material';
-import { ArrowUp, Check, Copy, CopyPlus, Download, Loader2, Pin, Plus, Printer, Save, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowUp, Check, Copy, CopyPlus, Download, Loader2, Pin, Plus, Printer, Save, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import AccountPage from './components/account/AccountPage';
@@ -302,6 +302,19 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [handleAddNote]);
 
+  // Warn before closing/reloading tab if edits haven't finished saving
+  useEffect(() => {
+    if (!hasUnsavedChanges && !isSaving) return;
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges, isSaving]);
+
   // Auto-save logic
   useEffect(() => {
     if (!activeNote || isSaving || !hasUnsavedChanges) return;
@@ -378,6 +391,15 @@ function App() {
 
   const handleToggleArchive = async (id: string, currentStatus: boolean) => {
     try {
+      const pendingFields =
+        activeNote && activeNote.id === id && hasUnsavedChanges
+          ? {
+              title: activeNote.title,
+              content: activeNote.content,
+              categoryIds: activeNote.categoryIds
+            }
+          : {};
+
       if (noteId === id) {
         const otherNotes = filteredNotes.filter(n => n.id !== id);
         if (otherNotes.length > 0) {
@@ -387,7 +409,7 @@ function App() {
           navigate(categoryTab === 'all' ? '/' : (categoryTab === 'archived' ? '/archive' : `/categories/${categoryTab}`));
         }
       }
-      await updateNote(id, { isArchived: !currentStatus });
+      await updateNote(id, { ...pendingFields, isArchived: !currentStatus });
     } catch (err) {
       console.error("Failed to toggle archive:", err);
     }
@@ -568,6 +590,19 @@ function App() {
                         }}
                       >
                         <CopyPlus size={18} />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title={activeNote.isArchived ? "Unarchive Note" : "Archive Note"}>
+                      <IconButton
+                        onClick={() => handleToggleArchive(activeNote.id, !!activeNote.isArchived)}
+                        size="small"
+                        sx={{
+                          p: { xs: 0.5, sm: 1 },
+                          color: activeNote.isArchived ? 'primary.main' : 'text.secondary',
+                          '&:hover': { color: 'primary.main' }
+                        }}
+                      >
+                        {activeNote.isArchived ? <ArchiveRestore size={18} /> : <Archive size={18} />}
                       </IconButton>
                     </Tooltip>
                     <Tooltip title={isCopied ? "Copied markdown!" : "Copy Note as Markdown"}>
