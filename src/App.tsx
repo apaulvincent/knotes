@@ -10,6 +10,7 @@ import {
     useMediaQuery,
     useTheme
 } from '@mui/material';
+import { format } from 'date-fns';
 import { Archive, ArchiveRestore, ArrowUp, Check, Copy, CopyPlus, Download, Loader2, Pin, Plus, Printer, Save, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -121,6 +122,14 @@ function App() {
 
     return { words, characters, readingTime };
   }, [activeNote?.content]);
+
+  const updatedAtDate = useMemo(() => {
+    const ts = activeNote?.updatedAt;
+    if (!ts) return null;
+    if (typeof ts.toDate === 'function') return ts.toDate() as Date;
+    if (ts instanceof Date) return ts;
+    return null;
+  }, [activeNote?.updatedAt]);
 
   const handleCopyNote = useCallback(async () => {
     if (!activeNote) return;
@@ -775,6 +784,14 @@ function App() {
                     >
                       {isSaving ? 'Saving...' : hasUnsavedChanges ? 'Unsaved' : 'Saved'}
                     </Box>
+                    {updatedAtDate && (
+                      <>
+                        <span>•</span>
+                        <Tooltip title={`Last edited ${format(updatedAtDate, 'MMMM d, yyyy h:mm a')}`}>
+                          <span>Updated {format(updatedAtDate, 'MMM d, h:mm a')}</span>
+                        </Tooltip>
+                      </>
+                    )}
                   </Typography>
                 </Box>
               </Box>

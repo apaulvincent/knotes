@@ -2,10 +2,11 @@ import ClassOutlinedIcon from '@mui/icons-material/ClassOutlined';
 import { Avatar, Box, Button, Chip, CircularProgress, Divider, IconButton, InputAdornment, ListItem, ListItemButton, TextField, Tooltip, Typography } from '@mui/material';
 import { format } from 'date-fns';
 import { User } from 'firebase/auth';
-import { PanelLeftClose, Pin, Search, Trash2, Check, Copy, Archive, ArchiveRestore, X } from 'lucide-react';
+import { PanelLeftClose, Pin, Search, Trash2, Check, Copy, Archive, ArchiveRestore, Sun, Moon, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSettings } from '../../contexts/SettingsContext';
+import { useThemeContext } from '../../contexts/ThemeContext';
 import { Category, Note } from '../../types/note';
 import { getPlainPreviewText } from '../../utils/math';
 import Logo from '../common/Logo';
@@ -53,6 +54,7 @@ const Sidebar = ({
     const navigate = useNavigate();
     const location = useLocation();
     const { sidebarSettings, updateSidebarSettings } = useSettings();
+    const { resolvedMode, setMode } = useThemeContext();
     const [searchQuery, setSearchQuery] = useState('');
     const observerRef = useRef<HTMLDivElement | null>(null);
     const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -233,6 +235,15 @@ const Sidebar = ({
                             sx={{ color: location.pathname === '/archive' ? 'primary.main' : 'text.secondary', opacity: isSidebarOpen ? 1 : 0 }}
                         >
                             <Archive size={18} />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title={resolvedMode === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}>
+                        <IconButton
+                            size="small"
+                            onClick={() => setMode(resolvedMode === 'dark' ? 'light' : 'dark')}
+                            sx={{ color: 'text.secondary', opacity: isSidebarOpen ? 1 : 0 }}
+                        >
+                            {resolvedMode === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
                         </IconButton>
                     </Tooltip>
                     <Tooltip title="Close Sidebar">
